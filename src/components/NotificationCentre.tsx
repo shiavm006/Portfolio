@@ -23,8 +23,8 @@ const BASE_NOTIFICATIONS: StackNotification[] = [
   {
     id: "nc-projects",
     time: "2m",
-    app: "Projects",
-    title: "Open the Projects folder",
+    app: "Case Studies and Projects",
+    title: "Open the Case Studies and Projects folder",
     body: "See shipped work and experiments on the desktop.",
     icon: (
       <span className="flex size-8 items-center justify-center rounded-lg bg-blue-500 text-white">

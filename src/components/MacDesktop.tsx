@@ -256,13 +256,6 @@ export default function MacDesktop() {
     focusNotes();
   };
 
-  const openNotionWindow = () => {
-    markOpen("notion");
-    setNotionOpen(true);
-    setNotionMinimized(false);
-    focusNotion();
-  };
-
   const closeNotes = () => {
     setNotesOpen(false);
     setNotesMinimized(false);
@@ -389,13 +382,10 @@ export default function MacDesktop() {
       return;
     }
 
+    // Notion opens the "Case Studies and Projects" window, same as the folder.
     if (appId === "notion") {
-      if (notionOpen && notionMinimized) {
-        setNotionMinimized(false);
-        focusNotion();
-        return;
-      }
-      openNotionWindow();
+      setOpenApps((prev) => (prev.includes("notion") ? prev : [...prev, "notion"]));
+      openSection("projects");
       return;
     }
 

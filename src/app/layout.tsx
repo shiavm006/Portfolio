@@ -16,9 +16,15 @@ const geistMono = Geist_Mono({
 /**
  * The live address of the site. Link previews (X, LinkedIn, WhatsApp) need
  * absolute image URLs, and Next.js builds them from this.
- * Set NEXT_PUBLIC_SITE_URL in .env.local, e.g. https://shivammittal.dev
+ * 1. NEXT_PUBLIC_SITE_URL, if set (e.g. https://shivammittal.dev)
+ * 2. On Vercel: the production domain Vercel provides at build time
+ * 3. Locally: localhost
  */
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

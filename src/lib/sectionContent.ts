@@ -246,7 +246,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "projects",
-    name: "Projects",
+    name: "Case Studies and Projects",
     items: [
       {
         id: "portfolio",

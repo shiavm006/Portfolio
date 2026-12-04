@@ -16,6 +16,7 @@ import {
   type SectionItem,
 } from "@/lib/sectionContent";
 import type { SectionWindowState } from "@/lib/windowManager";
+import { WORK, readMinutes, type WorkEntry, type WorkKind } from "@/lib/workContent";
 import { cn } from "@/lib/utils";
 
 type SectionWindowProps = {
@@ -121,7 +122,7 @@ function SectionChrome({ section }: { section: Section }) {
 
       <div className="ph-window__content">
         <div className="ph-page">
-          {section.id === "experience" ? null : (
+          {section.id === "experience" || section.id === "projects" ? null : (
           <header className="ph-head">
             <h1 className="ph-head__title">{section.name}</h1>
             <p className="ph-head__sub">{SUBTITLES[section.id]}</p>
@@ -136,6 +137,8 @@ function SectionChrome({ section }: { section: Section }) {
             <ExperienceLayout items={items} />
           ) : section.id === "skills" ? (
             <SkillsLayout section={section} />
+          ) : section.id === "projects" ? (
+            <WorkLayout />
           ) : (
             <CardList items={items} />
           )}
@@ -520,6 +523,137 @@ function SkillsLayout({ section }: { section: Section }) {
           </div>
         </section>
       ) : null}
+    </div>
+  );
+}
+
+/** Cover headline with one highlighted phrase, PostHog blog style. */
+function WorkCoverArt({ entry, large = false }: { entry: WorkEntry; large?: boolean }) {
+  const { cover } = entry;
+  return (
+    <div className={cn("ph-work__cover", `is-${cover.theme}`, large && "is-large")}>
+      <p className="ph-work__cover-title">
+        {cover.before ? `${cover.before} ` : null}
+        <mark>{cover.highlight}</mark>
+        {cover.after ? ` ${cover.after}` : null}
+      </p>
+      <span className="ph-work__cover-label">{cover.label}</span>
+      {cover.art ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={cover.art} alt="" className="ph-work__cover-art" draggable={false} />
+      ) : null}
+    </div>
+  );
+}
+
+function workMeta(entry: WorkEntry) {
+  return [
+    entry.kind === "case-study" ? "Case study" : "Project",
+    entry.tags.join(" / "),
+    `${readMinutes(entry)} min read`,
+  ].join(" · ");
+}
+
+/** "Case Studies and Projects": two card grids, and an article view per card. */
+function WorkLayout() {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const entry = WORK.find((w) => w.id === openId) ?? null;
+
+  if (entry) {
+    return (
+      <article className="ph-work__article">
+        <button
+          type="button"
+          className="ph-work__back"
+          data-ui-sound="click"
+          onClick={() => setOpenId(null)}
+        >
+          ← All case studies and projects
+        </button>
+        <WorkCoverArt entry={entry} large />
+        <h1 className="ph-work__article-title">{entry.title}</h1>
+        <p className="ph-work__meta">{workMeta(entry)}</p>
+        <p className="ph-work__article-lede">{entry.summary}</p>
+
+        {entry.sections.map((section, i) => (
+          <section key={section.heading ?? i} className="ph-work__article-section">
+            {section.heading ? <h2>{section.heading}</h2> : null}
+            {section.blocks.map((block, j) =>
+              block.type === "p" ? (
+                <p key={j}>{block.text}</p>
+              ) : block.type === "list" ? (
+                <ul key={j}>
+                  {block.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <div key={j} className="ph-work__callout">
+                  <strong>{block.title}</strong>
+                  <span>{block.text}</span>
+                </div>
+              ),
+            )}
+          </section>
+        ))}
+
+        {entry.links?.length ? (
+          <div className="ph-work__links">
+            {entry.links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-ui-sound="click"
+              >
+                {link.label} ↗
+              </a>
+            ))}
+          </div>
+        ) : null}
+      </article>
+    );
+  }
+
+  const groups: { kind: WorkKind; title: string; sub: string }[] = [
+    {
+      kind: "case-study",
+      title: "Case studies",
+      sub: "The story behind the work: the problem, what I tried, and what changed.",
+    },
+    {
+      kind: "project",
+      title: "Projects",
+      sub: "Things I built and shipped.",
+    },
+  ];
+
+  return (
+    <div className="ph-work">
+      {groups.map((group) => (
+        <section key={group.kind} className="ph-work__group">
+          <h2 className="ph-work__group-title">{group.title}</h2>
+          <p className="ph-work__group-sub">{group.sub}</p>
+          <ul className="ph-work__grid">
+            {WORK.filter((w) => w.kind === group.kind).map((w) => (
+              <li key={w.id}>
+                <button
+                  type="button"
+                  className="ph-work__card"
+                  data-ui-sound="click"
+                  onClick={() => setOpenId(w.id)}
+                >
+                  <WorkCoverArt entry={w} />
+                  <span className="ph-work__title">{w.title}</span>
+                  <span className="ph-work__summary">{w.summary}</span>
+                  <span className="ph-work__meta">{workMeta(w)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

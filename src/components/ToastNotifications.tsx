@@ -23,9 +23,9 @@ const TOAST_POOL: Omit<ToastNote, "id">[] = [
     icon: "/icons/dock/claude.png",
   },
   {
-    app: "Projects",
+    app: "Case Studies and Projects",
     title: "Desktop tip",
-    body: "Open the Projects folder on the right.",
+    body: "Open the Case Studies and Projects folder on the left.",
     icon: "https://cdn.21st.dev/assets/mirror/99/9963f31f43cd77b0c28981ba7bac04db749a5749019f554d1afb75225a3e9151.png",
   },
   {
